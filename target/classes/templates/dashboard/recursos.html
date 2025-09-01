@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Recursos - Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --primary-green: #10b981;
+            --primary-orange: #f59e0b;
+            --text-dark: #1f2937;
+            --text-gray: #6b7280;
+            --bg-light: #f9fafb;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-light);
+        }
+
+        .navbar {
+            background: white !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 70px);
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            padding: 2rem 0;
+        }
+
+        .sidebar .nav-link {
+            color: var(--text-gray);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            margin: 0.25rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 0.75rem;
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            transition: transform 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .stats-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            color: var(--text-gray);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+        }
+
+        .btn-outline-primary {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-outline-danger {
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .table th {
+            background-color: var(--bg-light);
+            border-bottom: 2px solid #e5e7eb;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .modal-content {
+            border-radius: 1rem;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            background: var(--primary-blue);
+            color: white;
+            border-bottom: none;
+            border-radius: 1rem 1rem 0 0;
+        }
+
+        .form-control, .form-select {
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem 1rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-gray);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            color: var(--text-gray);
+        }
+
+        .empty-state h5 {
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .empty-state p {
+            margin-bottom: 25px;
+        }
+
+        .badge {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-calendar-check me-2"></i>
+                AgendaFácil
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                        <div class="user-avatar me-2">
+                            <span th:text="${usuario?.nome?.substring(0, 1)?.toUpperCase() ?: 'U'}">U</span>
+                        </div>
+                        <span th:text="${usuario?.nome ?: 'Usuário'}">Usuário</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/dashboard/perfil">
+                            <i class="fas fa-user me-2"></i>Perfil
+                        </a></li>
+                        <li><a class="dropdown-item" href="/dashboard/configuracoes">
+                            <i class="fas fa-cog me-2"></i>Configurações
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout">
+                            <i class="fas fa-sign-out-alt me-2"></i>Sair
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="sidebar">
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Dashboard
+                        </a>
+                        <a class="nav-link" href="/dashboard/visualizacao">
+                            <i class="fas fa-calendar-alt"></i>
+                            Visualização
+                        </a>
+                        <a class="nav-link" href="/dashboard/agendamentos">
+                            <i class="fas fa-calendar"></i>
+                            Agendamentos
+                        </a>
+                        <a class="nav-link" href="/dashboard/clientes">
+                            <i class="fas fa-users"></i>
+                            Clientes
+                        </a>
+                        <a class="nav-link" href="/dashboard/servicos">
+                            <i class="fas fa-tools"></i>
+                            Serviços
+                        </a>
+                        <a class="nav-link active" href="/dashboard/recursos">
+                            <i class="fas fa-user-tie"></i>
+                            <span th:text="${empresa?.nomeRecursoPlural ?: 'Profissionais'}">Recursos</span>
+                        </a>
+                        <a class="nav-link" href="/dashboard/relatorios">
+                            <i class="fas fa-chart-bar"></i>
+                            Relatórios
+                        </a>
+                        <a class="nav-link" href="/dashboard/configuracoes">
+                            <i class="fas fa-cog"></i>
+                            Configurações
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="main-content">
+                    <!-- Page Header -->
+                    <div class="page-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="mb-1" style="color: var(--text-dark);">
+                                    <i class="fas fa-users me-2" style="color: var(--primary-blue);"></i>
+                                    Gerenciar <span th:text="${empresa?.nomeRecursoPlural ?: 'Recursos'}">Recursos</span>
+                                </h2>
+                                <p class="text-muted mb-0" th:text="'Gerencie os ' + ${empresa?.nomeRecursoPlural?.toLowerCase() ?: 'recursos'} + ' da sua empresa'">
+                                    Gerencie os recursos da sua empresa
+                                </p>
+                            </div>
+                            <button class="btn btn-primary" onclick="abrirModalRecurso()">
+                                <i class="fas fa-plus me-2"></i>
+                                Adicionar <span th:text="${empresa?.nomeRecurso ?: 'Recurso'}">Recurso</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="stats-card">
+                                <div class="stats-icon" style="background: var(--primary-blue);">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stats-number" id="total-recursos">0</div>
+                                <div class="stats-label" th:text="${empresa?.nomeRecursoPlural ?: 'Total de Recursos'}">Total de Recursos</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stats-card">
+                                <div class="stats-icon" style="background: var(--primary-green);">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stats-number" id="recursos-ativos">0</div>
+                                <div class="stats-label">Ativos</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resources Table -->
+                    <div class="content-card">
+                        <div class="mb-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-0" style="color: var(--text-dark);">
+                                    <i class="fas fa-list me-2" style="color: var(--primary-blue);"></i>
+                                    Lista de <span th:text="${empresa?.nomeRecursoPlural ?: 'Recursos'}">Recursos</span>
+                                </h5>
+                            </div>
+                            <div>
+                                <div class="input-group" style="width: 300px;">
+                                    <input type="text" class="form-control" id="searchInput" placeholder="Buscar...">
+                                    <button class="btn btn-outline-primary" type="button">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="recursos-container">
+                            <!-- Loading state -->
+                            <div class="text-center p-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Carregando...</span>
+                                </div>
+                                <p class="mt-2">Carregando recursos...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Adicionar/Editar Recurso -->
+    <div class="modal fade" id="modalRecurso" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalRecursoTitle">
+                        Adicionar <span th:text="${empresa?.nomeRecurso ?: 'Recurso'}">Recurso</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formRecurso">
+                        <input type="hidden" id="recursoId" name="id">
+                        
+                        <div class="mb-3">
+                            <label for="nomeRecurso" class="form-label">
+                                Nome do <span th:text="${empresa?.nomeRecurso ?: 'Recurso'}">Recurso</span>
+                            </label>
+                            <input type="text" class="form-control" id="nomeRecurso" name="nome" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="descricaoRecurso" class="form-label">Descrição</label>
+                            <textarea class="form-control" id="descricaoRecurso" name="descricao" rows="3"></textarea>
+                        </div>
+                        
+
+                        
+                        <div class="mb-3" th:if="${empresa?.tipoNegocio == 'QUADRA'}">
+                            <label for="tipoQuadra" class="form-label">Tipo de Quadra</label>
+                            <select class="form-select" id="tipoQuadra" name="tipoQuadra">
+                                <option value="FUTEBOL_SOCIETY">Futebol Society</option>
+                                <option value="FUTEBOL_CAMPO">Futebol Campo</option>
+                                <option value="BASQUETE">Basquete</option>
+                                <option value="VOLEI">Vôlei</option>
+                                <option value="TENIS">Tênis</option>
+                                <option value="OUTROS">Outros</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3" th:if="${empresa?.tipoNegocio == 'BARBEARIA'}">
+                            <label for="especialidadeProfissional" class="form-label">Especialidade</label>
+                            <select class="form-select" id="especialidadeProfissional" name="especialidade">
+                                <option value="BARBEIRO">Barbeiro</option>
+                                <option value="CABELEIREIRO">Cabeleireiro</option>
+                                <option value="MANICURE">Manicure</option>
+                                <option value="PEDICURE">Pedicure</option>
+                                <option value="ESTETICISTA">Esteticista</option>
+                                <option value="OUTROS">Outros</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="salvarRecurso()">
+                        <i class="fas fa-save me-2"></i>Salvar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Variáveis globais
+        let recursos = [];
+        let modalRecurso;
+        let editandoRecurso = false;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('=== INICIALIZAÇÃO DA PÁGINA ===');
+            console.log('Página de recursos carregada');
+            
+            // Verificar dados da empresa
+            console.log('Dados da empresa no Thymeleaf:');
+            console.log('Nome da empresa:', '[[${empresa?.nome}]]');
+            console.log('Tipo de negócio:', '[[${empresa?.tipoNegocio}]]');
+            console.log('Nome do recurso:', '[[${empresa?.nomeRecurso}]]');
+            console.log('Nome do recurso plural:', '[[${empresa?.nomeRecursoPlural}]]');
+            
+            // Verificar se o usuário está autenticado
+            console.log('Verificando autenticação...');
+            
+            // Inicializar modal
+            modalRecurso = new bootstrap.Modal(document.getElementById('modalRecurso'));
+            console.log('Modal inicializado');
+            
+            // Verificar se os elementos existem
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                console.log('Campo de busca encontrado');
+                searchInput.addEventListener('input', filtrarRecursos);
+            } else {
+                console.error('Campo de busca não encontrado!');
+            }
+            
+            // Carregar recursos
+            console.log('Iniciando carregamento de recursos...');
+            carregarRecursos();
+        });
+
+        // Função para carregar recursos
+        async function carregarRecursos() {
+            try {
+                console.log('=== CARREGANDO RECURSOS ===');
+                console.log('Fazendo requisição para /dashboard/recursos/dados...');
+                
+                const response = await fetch('/dashboard/recursos/dados');
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const responseText = await response.text();
+                console.log('Response text:', responseText);
+                
+                try {
+                    recursos = JSON.parse(responseText);
+                    console.log('Recursos parseados com sucesso:', recursos);
+                    console.log('Tipo de recursos:', typeof recursos);
+                    console.log('É array?', Array.isArray(recursos));
+                    console.log('Tamanho:', recursos.length);
+                } catch (parseError) {
+                    console.error('Erro ao fazer parse do JSON:', parseError);
+                    console.error('Texto recebido:', responseText);
+                    return;
+                }
+                
+                atualizarEstatisticas();
+                renderizarRecursos();
+                
+            } catch (error) {
+                console.error('Erro ao carregar recursos:', error);
+                console.error('Stack trace:', error.stack);
+                mostrarErro('Erro ao carregar recursos. Tente novamente.');
+            }
+        }
+
+        // Função para renderizar recursos
+        function renderizarRecursos() {
+            console.log('=== RENDERIZANDO RECURSOS ===');
+            console.log('Recursos para renderizar:', recursos);
+            
+            const container = document.getElementById('recursos-container');
+            if (!container) {
+                console.error('Container de recursos não encontrado!');
+                return;
+            }
+            console.log('Container encontrado:', container);
+            
+            if (!recursos || recursos.length === 0) {
+                console.log('Nenhum recurso para renderizar, mostrando estado vazio');
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhum recurso encontrado</h5>
+                        <p class="text-muted mb-4">Comece adicionando seu primeiro recurso para gerenciar sua empresa.</p>
+                        <button class="btn btn-primary" onclick="abrirModalRecurso()">
+                            <i class="fas fa-plus me-2"></i>
+                            Adicionar Recurso
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const tableHTML = `
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th width="60">ID</th>
+                                <th>Nome</th>
+                                <th>Descrição</th>
+                                <th>Tipo/Especialidade</th>
+                                <th width="150">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${recursos.map(recurso => `
+                                <tr>
+                                    <td class="text-center">
+                                        <span class="badge bg-secondary">${recurso.id}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-3" style="background: var(--primary-blue);">
+                                                ${recurso.nome.charAt(0).toUpperCase()}
+                                            </div>
+                                            <div>
+                                                <strong>${recurso.nome}</strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">${recurso.descricao || 'Sem descrição'}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">${recurso.tipoQuadra || recurso.especialidade || 'N/A'}</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-primary" 
+                                                    onclick="editarRecurso(${recurso.id})" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger" 
+                                                    onclick="excluirRecurso(${recurso.id})" title="Excluir">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            container.innerHTML = tableHTML;
+        }
+
+        // Função para atualizar estatísticas
+        function atualizarEstatisticas() {
+            console.log('=== ATUALIZANDO ESTATÍSTICAS ===');
+            console.log('Recursos para estatísticas:', recursos);
+            
+            const total = recursos.length;
+            const ativos = recursos.filter(r => r.ativo).length;
+            
+            console.log('Total:', total, 'Ativos:', ativos);
+            
+            const totalElement = document.getElementById('total-recursos');
+            const ativosElement = document.getElementById('recursos-ativos');
+            
+            if (totalElement) {
+                totalElement.textContent = total;
+                console.log('Total atualizado');
+            } else {
+                console.error('Elemento total-recursos não encontrado!');
+            }
+            
+            if (ativosElement) {
+                ativosElement.textContent = ativos;
+                console.log('Ativos atualizados');
+            } else {
+                console.error('Elemento recursos-ativos não encontrado!');
+            }
+        }
+
+        // Função para filtrar recursos
+        function filtrarRecursos() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredRecursos = recursos.filter(recurso => 
+                recurso.nome.toLowerCase().includes(searchTerm) ||
+                (recurso.descricao && recurso.descricao.toLowerCase().includes(searchTerm))
+            );
+            
+            // Renderizar recursos filtrados
+            renderizarRecursosFiltrados(filteredRecursos);
+        }
+
+        // Função para renderizar recursos filtrados
+        function renderizarRecursosFiltrados(recursosFiltrados) {
+            const container = document.getElementById('recursos-container');
+            
+            if (recursosFiltrados.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h5>Nenhum resultado encontrado</h5>
+                        <p>Tente ajustar os termos de busca.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Reutilizar a lógica de renderização
+            recursos = recursosFiltrados;
+            renderizarRecursos();
+        }
+
+        // Função para abrir modal de recurso
+        function abrirModalRecurso(recurso = null) {
+            editandoRecurso = !!recurso;
+            
+            // Limpar formulário
+            document.getElementById('formRecurso').reset();
+            document.getElementById('recursoId').value = '';
+            
+            if (recurso) {
+                // Modo edição
+                document.getElementById('modalRecursoTitle').innerHTML = `
+                    Editar Recurso
+                `;
+                
+                document.getElementById('recursoId').value = recurso.id;
+                            document.getElementById('nomeRecurso').value = recurso.nome;
+            document.getElementById('descricaoRecurso').value = recurso.descricao || '';
+                
+                if (recurso.tipoQuadra) {
+                    document.getElementById('tipoQuadra').value = recurso.tipoQuadra;
+                }
+                if (recurso.especialidade) {
+                    document.getElementById('especialidadeProfissional').value = recurso.especialidade;
+                }
+            } else {
+                // Modo adição
+                document.getElementById('modalRecursoTitle').innerHTML = `
+                    Adicionar Recurso
+                `;
+            }
+            
+            modalRecurso.show();
+        }
+
+        // Função para salvar recurso
+        async function salvarRecurso() {
+            const formData = new FormData(document.getElementById('formRecurso'));
+            const recursoData = Object.fromEntries(formData.entries());
+            
+            try {
+                const url = editandoRecurso 
+                    ? `/dashboard/recursos/${recursoData.id}` 
+                    : '/dashboard/recursos';
+                
+                const method = editandoRecurso ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(recursoData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const resultado = await response.json();
+                console.log('Recurso salvo:', resultado);
+                
+                // Fechar modal e recarregar
+                modalRecurso.hide();
+                await carregarRecursos();
+                
+                mostrarSucesso(editandoRecurso ? 'Recurso atualizado com sucesso!' : 'Recurso adicionado com sucesso!');
+                
+            } catch (error) {
+                console.error('Erro ao salvar recurso:', error);
+                mostrarErro('Erro ao salvar recurso. Tente novamente.');
+            }
+        }
+
+        // Função para editar recurso
+        function editarRecurso(id) {
+            const recurso = recursos.find(r => r.id === id);
+            if (recurso) {
+                abrirModalRecurso(recurso);
+            }
+        }
+
+        // Função para excluir recurso
+        async function excluirRecurso(id) {
+            if (!confirm('Tem certeza que deseja excluir este recurso? Esta ação não pode ser desfeita.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/dashboard/recursos/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                console.log('Recurso excluído:', id);
+                
+                // Recarregar recursos
+                await carregarRecursos();
+                
+                mostrarSucesso('Recurso excluído com sucesso!');
+                
+            } catch (error) {
+                console.error('Erro ao excluir recurso:', error);
+                mostrarErro('Erro ao excluir recurso. Tente novamente.');
+            }
+        }
+
+        // Funções de notificação
+        function mostrarSucesso(mensagem) {
+            // Implementar notificação de sucesso
+            console.log('Sucesso:', mensagem);
+        }
+
+        function mostrarErro(mensagem) {
+            // Implementar notificação de erro
+            console.error('Erro:', mensagem);
+        }
+    </script>
+</body>
+</html>

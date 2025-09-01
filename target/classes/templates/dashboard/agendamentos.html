@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamentos - AgendaFácil</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --primary-green: #10b981;
+            --primary-orange: #f59e0b;
+            --text-dark: #1f2937;
+            --text-gray: #6b7280;
+            --bg-light: #f9fafb;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-light);
+        }
+
+        .navbar {
+            background: white !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 70px);
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            padding: 2rem 0;
+        }
+
+        .sidebar .nav-link {
+            color: var(--text-gray);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            margin: 0.25rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 0.75rem;
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+        }
+
+        .btn-outline-primary {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-outline-danger {
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .table th {
+            background-color: var(--bg-light);
+            border-bottom: 2px solid #e5e7eb;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .alert {
+            border-radius: 0.75rem;
+            border: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-agendado { background: #dbeafe; color: #1e40af; }
+        .status-concluido { background: #d1fae5; color: #065f46; }
+        .status-cancelado { background: #fee2e2; color: #991b1b; }
+        .status-nao-compareceu { background: #fef3c7; color: #92400e; }
+
+        .filters-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-calendar-check me-2"></i>
+                AgendaFácil
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                        <div class="user-avatar me-2">
+                            <span th:text="${usuario.nome.substring(0, 1).toUpperCase()}">U</span>
+                        </div>
+                        <span th:text="${usuario.nome}">Usuário</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/dashboard/perfil">
+                            <i class="fas fa-user me-2"></i>Perfil
+                        </a></li>
+                        <li><a class="dropdown-item" href="/dashboard/configuracoes">
+                            <i class="fas fa-cog me-2"></i>Configurações
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout">
+                            <i class="fas fa-sign-out-alt me-2"></i>Sair
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="sidebar">
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Dashboard
+                        </a>
+                        <a class="nav-link " href="/dashboard/visualizacao">
+                            <i class="fas fa-calendar-alt"></i>
+                            Visualização
+                        </a>
+                        <a class="nav-link active" href="/dashboard/agendamentos">
+                            <i class="fas fa-calendar"></i>
+                            Agendamentos
+                        </a>
+                        <a class="nav-link" href="/dashboard/clientes">
+                            <i class="fas fa-users"></i>
+                            Clientes
+                        </a>
+                        <a class="nav-link" href="/dashboard/servicos">
+                            <i class="fas fa-tools"></i>
+                            Serviços
+                        </a>
+                        <a class="nav-link" href="/dashboard/recursos">
+                            <i class="fas fa-user-tie"></i>
+                            <span th:text="${empresa?.nomeRecursoPlural ?: 'Profissionais'}">Profissionais</span>
+                        </a>
+                        <a class="nav-link" href="/dashboard/relatorios">
+                            <i class="fas fa-chart-bar"></i>
+                            Relatórios
+                        </a>
+                        <a class="nav-link" href="/dashboard/configuracoes">
+                            <i class="fas fa-cog"></i>
+                            Configurações
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="main-content">
+                    <!-- Page Header -->
+                    <div class="page-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="mb-1" style="color: var(--text-dark);">
+                                    <i class="fas fa-calendar me-2" style="color: var(--primary-blue);"></i>
+                                    Agendamentos
+                                </h2>
+                                <p class="text-muted mb-0">Gerencie todos os agendamentos da sua empresa</p>
+                            </div>
+                            <a th:href="@{/dashboard/agendamentos/novo}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                Novo Agendamento
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Alertas -->
+                    <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${sucesso}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${erro}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Filtros -->
+                    <div class="filters-card">
+                        <form method="get" class="row g-3">
+                            <div class="col-md-4">
+                                <label for="data" class="form-label">Data</label>
+                                <input type="date" class="form-control" id="data" name="data" 
+                                       th:value="${dataFiltro}" th:max="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-control" id="status" name="status">
+                                    <option value="">Todos os status</option>
+                                    <option value="AGENDADO" th:selected="${statusFiltro == 'AGENDADO'}">Agendado</option>
+                                    <option value="CONCLUIDO" th:selected="${statusFiltro == 'CONCLUIDO'}">Concluído</option>
+                                    <option value="CANCELADO" th:selected="${statusFiltro == 'CANCELADO'}">Cancelado</option>
+                                    <option value="NAO_COMPARECEU" th:selected="${statusFiltro == 'NAO_COMPARECEU'}">Não Compareceu</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-outline-primary me-2">
+                                    <i class="fas fa-search me-2"></i>Filtrar
+                                </button>
+                                <a th:href="@{/dashboard/agendamentos}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Limpar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Lista de Agendamentos -->
+                    <div class="content-card">
+                        <div class="mb-3">
+                            <h5 class="mb-0" style="color: var(--text-dark);">
+                                <i class="fas fa-list me-2" style="color: var(--primary-blue);"></i>
+                                Lista de Agendamentos
+                                <span class="badge bg-primary ms-2" th:text="${agendamentos.size()}">0</span>
+                            </h5>
+                            
+
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(agendamentos)}" class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Nenhum agendamento encontrado</h5>
+                            <p class="text-muted">Tente ajustar os filtros ou criar um novo agendamento</p>
+                            <a th:href="@{/dashboard/agendamentos/novo}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                Criar Primeiro Agendamento
+                            </a>
+                        </div>
+
+
+
+                        <!-- TABELA PROFISSIONAL COM JAVASCRIPT -->
+                        <div id="agendamentos-container">
+                            <h5 class="mb-3">Total de Agendamentos: <span id="total-agendamentos">0</span></h5>
+                            
+                            <!-- Container para a tabela profissional -->
+                            <div id="tabela-container" class="table-responsive"></div>
+                        </div>
+                        
+                        <!-- Script para criar tabela profissional -->
+                        <script>
+                            // Função para formatar horário
+                            function formatarHorario(hora) {
+                                if (!hora) {
+                                    return null;
+                                }
+                                
+                                // Se for string, tentar converter
+                                if (typeof hora === 'string') {
+                                    // Se já estiver no formato HH:mm, retornar como está
+                                    if (hora.match(/^\d{2}:\d{2}$/)) {
+                                        return hora;
+                                    }
+                                    
+                                    // Tentar converter de outros formatos
+                                    try {
+                                        const data = new Date(hora);
+                                        if (!isNaN(data.getTime())) {
+                                            return data.toLocaleTimeString('pt-BR', { 
+                                                hour: '2-digit', 
+                                                minute: '2-digit',
+                                                hour12: false 
+                                            });
+                                        }
+                                    } catch (e) {
+                                        console.log('Erro ao converter horário:', e);
+                                    }
+                                }
+                                
+                                // Se for objeto Date ou LocalTime
+                                if (hora instanceof Date || (hora && typeof hora === 'object')) {
+                                    try {
+                                        if (hora.hour !== undefined && hora.minute !== undefined) {
+                                            return `${hora.hour.toString().padStart(2, '0')}:${hora.minute.toString().padStart(2, '0')}`;
+                                        }
+                                        if (hora.getHours && hora.getMinutes) {
+                                            return `${hora.getHours().toString().padStart(2, '0')}:${hora.getMinutes().toString().padStart(2, '0')}`;
+                                        }
+                                    } catch (e) {
+                                        console.log('Erro ao formatar horário:', e);
+                                    }
+                                }
+                                
+                                return null;
+                            }
+                            
+                            // Array que será usado para renderizar (com alterações preservadas)
+                            let agendamentos = [];
+                            let agendamentosBase = [];
+                            
+                            console.log('Arrays inicializados:', { agendamentos, agendamentosBase });
+                            
+                            // Função para carregar agendamentos com alterações preservadas
+                            async function carregarAgendamentosComAlteracoes() {
+                                // Buscar dados reais do backend
+                                console.log('Carregando agendamentos do backend...');
+                                
+                                try {
+                                    const response = await fetch('/dashboard/agendamentos/dados');
+                                    console.log('Response status:', response.status);
+                                    console.log('Response ok:', response.ok);
+                                    
+                                    if (!response.ok) {
+                                        throw new Error(`HTTP error! status: ${response.status}`);
+                                    }
+                                    
+                                    agendamentosBase = await response.json();
+                                    console.log('Agendamentos carregados do backend:', agendamentosBase);
+                                    console.log('Tipo de agendamentosBase:', typeof agendamentosBase);
+                                    console.log('É array?', Array.isArray(agendamentosBase));
+                                    
+                                    // Adicionar statusModificado para compatibilidade
+                                    agendamentosBase = agendamentosBase.map(agend => ({
+                                        ...agend,
+                                        statusModificado: false
+                                    }));
+                                } catch (error) {
+                                    console.error('Erro ao carregar agendamentos:', error);
+                                    agendamentosBase = [];
+                                }
+                                // Tentar carregar alterações salvas no localStorage
+                                const alteracoesSalvas = localStorage.getItem('alteracoesAgendamentos');
+                                let alteracoes = {};
+                                
+                                if (alteracoesSalvas) {
+                                    try {
+                                        alteracoes = JSON.parse(alteracoesSalvas);
+                                    } catch (e) {
+                                        console.log('Erro ao carregar alterações salvas');
+                                        alteracoes = {};
+                                    }
+                                }
+                                
+                                // Aplicar alterações aos dados base
+                                agendamentos = agendamentosBase.map(agend => {
+                                    const agendamento = { ...agend };
+                                    if (alteracoes[agendamento.id]) {
+                                        agendamento.status = alteracoes[agendamento.id].status;
+                                        agendamento.statusModificado = true;
+                                    }
+                                    return agendamento;
+                                });
+                                
+                                console.log('Agendamentos carregados com alterações:', agendamentos);
+                                
+                                // Criar tabela após carregar os dados
+                                criarTabelaProfissional();
+                            }
+                            
+                            // Função para salvar alterações no localStorage
+                            function salvarAlteracoesNoLocalStorage() {
+                                const alteracoes = {};
+                                agendamentos.forEach(agend => {
+                                    if (agend.statusModificado) {
+                                        alteracoes[agend.id] = {
+                                            status: agend.status,
+                                            timestamp: Date.now()
+                                        };
+                                    }
+                                });
+                                
+                                localStorage.setItem('alteracoesAgendamentos', JSON.stringify(alteracoes));
+                                console.log('Alterações salvas no localStorage:', alteracoes);
+                            }
+                            
+                            // Função para criar tabela profissional
+                            function criarTabelaProfissional() {
+                                console.log('Criando tabela profissional...');
+                                console.log('Agendamentos para renderizar:', agendamentos);
+                                
+                                const container = document.getElementById('tabela-container');
+                                const totalSpan = document.getElementById('total-agendamentos');
+                                
+                                if (!container) {
+                                    console.error('Container não encontrado!');
+                                    return;
+                                }
+                                
+                                if (!totalSpan) {
+                                    console.error('Total span não encontrado!');
+                                    return;
+                                }
+                                
+                                totalSpan.textContent = agendamentos.length;
+                                console.log('Total atualizado:', agendamentos.length);
+                                
+                                container.innerHTML = `
+                                    <table class="table table-hover table-striped">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th width="80">ID</th>
+                                                <th>Cliente</th>
+                                                <th>Serviço</th>
+                                                <th>Profissional/Recurso</th>
+                                                <th width="120">Data</th>
+                                                <th width="100">Hora</th>
+                                                <th width="120">Status</th>
+                                                <th width="200">Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${agendamentos.map((agend, index) => `
+                                                <tr>
+                                                    <td class="text-center">
+                                                        <span class="badge bg-secondary">${agend.id}</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="avatar-circle me-3" style="background: #28a745; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                                                ${agend.cliente.nome.charAt(0)}
+                                                            </div>
+                                                            <div>
+                                                                <strong>${agend.cliente.nome}</strong>
+                                                                <br>
+                                                                <small class="text-muted">${agend.cliente.telefone}</small>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div>
+                                                            <strong>${agend.servico.nome}</strong>
+                                                            <br>
+                                                            <span class="text-success fw-bold">R$ ${agend.servico.preco.toFixed(2).replace('.', ',')}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <i class="fas fa-user-tie me-2 text-muted"></i>
+                                                            <span>${agend.profissional ? agend.profissional.nome : (agend.recurso ? agend.recurso.nome : 'N/A')}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="d-flex align-items-center justify-content-center">
+                                                            <i class="fas fa-calendar me-2 text-muted"></i>
+                                                            <span>${agend.data}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="d-flex align-items-center justify-content-center">
+                                                            <i class="fas fa-clock me-2 text-muted"></i>
+                                                            <span>${formatarHorario(agend.hora) || 'N/A'}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <span class="badge ${getStatusClass(agend.status)}">${agend.status}</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="btn-group btn-group-sm" role="group">
+                                                            <button type="button" class="btn btn-outline-secondary dropdown-toggle" 
+                                                                    data-bs-toggle="dropdown" title="Alterar Status">
+                                                                <i class="fas fa-exchange-alt"></i>
+                                                            </button>
+                                                            <ul class="dropdown-menu">
+                                                                <li><a class="dropdown-item" href="#" onclick="alterarStatus(${agend.id}, 'AGENDADO')">
+                                                                    <i class="fas fa-calendar-check me-2"></i>Agendado
+                                                                </a></li>
+                                                                <li><a class="dropdown-item" href="#" onclick="alterarStatus(${agend.id}, 'CONCLUIDO')">
+                                                                    <i class="fas fa-check me-2"></i>Concluído
+                                                                </a></li>
+                                                                <li><a class="dropdown-item" href="#" onclick="alterarStatus(${agend.id}, 'CANCELADO')">
+                                                                    <i class="fas fa-times me-2"></i>Cancelado
+                                                                </a></li>
+                                                                <li><a class="dropdown-item" href="#" onclick="alterarStatus(${agend.id}, 'NAO_COMPARECEU')">
+                                                                    <i class="fas fa-user-times me-2"></i>Não Compareceu
+                                                                </a></li>
+                                                            </ul>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                `;
+                            }
+                            
+                            // Função para alterar status
+                            function alterarStatus(id, novoStatus) {
+                                    console.log(`Alterando status do agendamento ${id} para ${novoStatus}`);
+                                    
+                                    // Fazer requisição AJAX para o backend
+                                    fetch(`/dashboard/agendamentos/status/${id}`, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/x-www-form-urlencoded',
+                                        },
+                                        body: `novoStatus=${novoStatus}`
+                                    })
+                                    .then(response => {
+                                        console.log('Resposta do servidor:', response);
+                                        if (response.ok) {
+                                            // Atualizar o status no array local
+                                            const agendamento = agendamentos.find(agend => agend.id === id);
+                                            if (agendamento) {
+                                                console.log('Agendamento encontrado, atualizando status...');
+                                                agendamento.status = novoStatus;
+                                                agendamento.statusModificado = true; // Marcar como modificado localmente
+                                                
+                                                // Salvar alteração no localStorage para persistir após recarregar
+                                                salvarAlteracoesNoLocalStorage();
+                                                
+                                                // Recriar a tabela com o novo status
+                                                criarTabelaProfissional();
+                                                
+                                              
+                                                
+                                                // Atualizar o total de agendamentos
+                                                const totalElement = document.getElementById('total-agendamentos');
+                                                if (totalElement) {
+                                                    totalElement.textContent = agendamentos.length;
+                                                }
+                                                
+                                                // Sincronizar com o dashboard se estiver aberto
+                                                if (window.opener && !window.opener.closed) {
+                                                    try {
+                                                        if (window.opener.location.pathname.includes('/dashboard')) {
+                                                            window.opener.buscarAgendamentos();
+                                                        }
+                                                    } catch (e) {
+                                                        console.log('Não foi possível sincronizar com dashboard');
+                                                    }
+                                                }
+                                                
+                                                // Sincronizar via localStorage para outras abas
+                                                localStorage.setItem('agendamentoAtualizado', JSON.stringify({
+                                                    id: id,
+                                                    novoStatus: novoStatus,
+                                                    timestamp: Date.now()
+                                                }));
+                                                
+                                                console.log('Tabela atualizada com sucesso!');
+                                            } else {
+                                                console.log('Agendamento não encontrado no array local');
+                                            }
+                                        } else {
+                                            console.log('Erro na resposta do servidor');
+                                            mostrarMensagem('Erro ao alterar status. Tente novamente.', 'danger');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Erro na requisição:', error);
+                                        mostrarMensagem('Erro ao alterar status. Tente novamente.', 'danger');
+                                    });
+                            }
+                            
+                            // Função para definir cor do status
+                            function getStatusClass(status) {
+                                switch(status) {
+                                    case 'AGENDADO': return 'bg-primary';
+                                    case 'CONCLUIDO': return 'bg-success';
+                                    case 'CANCELADO': return 'bg-danger';
+                                    case 'NAO_COMPARECEU': return 'bg-warning';
+                                    default: return 'bg-secondary';
+                                }
+                            }
+                            
+                            // Função para mostrar mensagens
+                            function mostrarMensagem(mensagem, tipo) {
+                                const container = document.getElementById('agendamentos-container');
+                                const mensagemDiv = document.createElement('div');
+                                mensagemDiv.className = `alert alert-${tipo === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+                                mensagemDiv.innerHTML = `
+                                    ${mensagem}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                `;
+                                
+                                // Inserir no topo do container
+                                container.insertBefore(mensagemDiv, container.firstChild);
+                                
+                                // Remover automaticamente após 5 segundos
+                                setTimeout(() => {
+                                    if (mensagemDiv.parentNode) {
+                                        mensagemDiv.remove();
+                                    }
+                                }, 5000);
+                            }
+                            
+                            // Função para excluir agendamento
+                            function excluirAgendamento(id) {
+                                if (confirm(`Tem certeza que deseja excluir o agendamento ${id}?`)) {
+                                    // Fazer requisição AJAX para o backend
+                                    fetch(`/dashboard/agendamentos/excluir/${id}`, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/x-www-form-urlencoded',
+                                        }
+                                    })
+                                    .then(response => {
+                                        if (response.ok) {
+                                            // Remover do array local
+                                            const index = agendamentos.findIndex(agend => agend.id === id);
+                                            if (index > -1) {
+                                                agendamentos.splice(index, 1);
+                                                
+                                                // Recriar a tabela sem o agendamento excluído
+                                                criarTabelaProfissional();
+                                                
+                                                // Mostrar mensagem de sucesso
+                                                mostrarMensagem(`Agendamento ${id} excluído com sucesso!`, 'success');
+                                                
+                                                // Recarregar a página após 2 segundos para sincronizar com o dashboard
+                                                setTimeout(() => {
+                                                    window.location.reload();
+                                                }, 2000);
+                                            }
+                                        } else {
+                                            mostrarMensagem('Erro ao excluir agendamento. Tente novamente.', 'danger');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Erro:', error);
+                                        mostrarMensagem('Erro ao excluir agendamento. Tente novamente.', 'danger');
+                                    });
+                                }
+                            }
+                            
+
+                            
+                            // Função para buscar dados atualizados do backend
+                            function buscarDadosAtualizados() {
+                                fetch('/dashboard/agendamentos/dados', {
+                                    method: 'GET',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                    }
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    // Preservar alterações locais antes de atualizar
+                                    const alteracoesLocais = new Map();
+                                    agendamentos.forEach(agend => {
+                                        if (agend.statusModificado) {
+                                            alteracoesLocais.set(agend.id, agend.status);
+                                        }
+                                    });
+                                    
+                                    // Atualizar o array local com os dados do backend
+                                    agendamentos.length = 0;
+                                    agendamentos.push(...data);
+                                    
+                                    // Aplicar alterações locais preservadas
+                                    alteracoesLocais.forEach((status, id) => {
+                                        const agendamento = agendamentos.find(agend => agend.id === id);
+                                        if (agendamento) {
+                                            agendamento.status = status;
+                                            agendamento.statusModificado = true;
+                                        }
+                                    });
+                                    
+                                    // Recriar a tabela com os dados atualizados
+                                    criarTabelaProfissional();
+                                    
+                                    // Atualizar o total
+                                    document.getElementById('total-agendamentos').textContent = agendamentos.length;
+                                })
+                                .catch(error => {
+                                    console.error('Erro ao buscar dados:', error);
+                                });
+                            }
+                            
+                            // Executar quando a página carregar
+                            document.addEventListener('DOMContentLoaded', async function() {
+                                console.log('DOM carregado, iniciando carregamento de agendamentos...');
+                                
+                                // Carregar agendamentos com alterações preservadas
+                                await carregarAgendamentosComAlteracoes();
+                                
+                                console.log('Agendamentos carregados, criando tabela...');
+                                console.log('Total de agendamentos:', agendamentos.length);
+                                
+                                // Criar tabela com os dados carregados
+                                criarTabelaProfissional();
+                                
+                                // Buscar dados atualizados a cada 30 segundos
+                                setInterval(buscarDadosAtualizados, 30000);
+                                
+                                // Listener para sincronização com outras páginas
+                                window.addEventListener('storage', function(e) {
+                                    console.log('Evento de storage detectado:', e.key);
+                                    if (e.key === 'agendamentoAtualizado') {
+                                        console.log('Agendamento atualizado em outra aba, sincronizando...');
+                                        buscarDadosAtualizados();
+                                    } else if (e.key === 'alteracoesAgendamentos') {
+                                        console.log('Alterações de agendamentos detectadas, atualizando...');
+                                        // Recarregar agendamentos com alterações preservadas
+                                        carregarAgendamentosComAlteracoes();
+                                        criarTabelaProfissional();
+                                    }
+                                });
+                                
+                                // Verificar mudanças a cada 5 segundos para sincronização
+                                setInterval(() => {
+                                    // Verificar se há alterações no localStorage
+                                    const alteracoesAtuais = localStorage.getItem('alteracoesAgendamentos');
+                                    if (alteracoesAtuais) {
+                                        try {
+                                            const alteracoes = JSON.parse(alteracoesAtuais);
+                                            let precisaAtualizar = false;
+                                            
+                                            // Verificar se algum agendamento foi alterado
+                                            agendamentos.forEach(agend => {
+                                                if (alteracoes[agend.id] && alteracoes[agend.id].status !== agend.status) {
+                                                    precisaAtualizar = true;
+                                                }
+                                            });
+                                            
+                                            if (precisaAtualizar) {
+                                                console.log('Alterações detectadas, atualizando agendamentos...');
+                                                carregarAgendamentosComAlteracoes();
+                                                criarTabelaProfissional();
+                                            }
+                                        } catch (e) {
+                                            console.log('Erro ao verificar alterações:', e);
+                                        }
+                                    }
+                                }, 5000);
+                            });
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
