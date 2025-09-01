@@ -234,11 +234,21 @@ public class VisualizacaoController {
                 
                 // Usar horários baseados na configuração da empresa
                 List<LocalTime> horarios;
+                System.out.println("=== GERANDO HORÁRIOS ===");
+                System.out.println("Empresa encontrada: " + (empresa != null ? empresa.getNome() : "NULL"));
+                
                 if (empresa != null) {
+                    System.out.println("Configurações da empresa:");
+                    System.out.println("  - Hora Abertura: " + empresa.getHoraAbertura());
+                    System.out.println("  - Hora Fechamento: " + empresa.getHoraFechamento());
+                    System.out.println("  - Intervalo Minutos: " + empresa.getIntervaloMinutos());
+                    
                     horarios = empresa.gerarHorarios();
                     System.out.println("Horários carregados para visualização (" + horarios.size() + " slots)");
+                    System.out.println("Primeiros 5 horários: " + horarios.stream().limit(5).collect(Collectors.toList()));
                 } else {
                     // Fallback: horários padrão de 30 em 30 minutos (8:00 às 18:00)
+                    System.out.println("Empresa não encontrada, usando horários padrão");
                     horarios = new ArrayList<>();
                     LocalTime horaAtual = LocalTime.of(8, 0);
                     LocalTime horaFim = LocalTime.of(18, 0);
@@ -253,14 +263,19 @@ public class VisualizacaoController {
                 // Converter horários para strings para o JavaScript
                 System.out.println("=== CONVERTENDO HORÁRIOS PARA STRING (PÁGINA) ===");
                 System.out.println("Horários LocalTime originais: " + horarios);
+                System.out.println("Tamanho da lista de horários: " + horarios.size());
                 
-                List<String> horariosStr = horarios.stream()
-                    .map(LocalTime::toString)
-                    .map(hora -> hora.substring(0, 5)) // Formato HH:mm
-                    .collect(Collectors.toList());
+                List<String> horariosStr = new ArrayList<>();
+                if (horarios != null && !horarios.isEmpty()) {
+                    horariosStr = horarios.stream()
+                        .map(LocalTime::toString)
+                        .map(hora -> hora.substring(0, 5)) // Formato HH:mm
+                        .collect(Collectors.toList());
+                }
                 
                 System.out.println("Horários convertidos para string: " + horariosStr);
                 System.out.println("Total de horários string: " + horariosStr.size());
+                System.out.println("Primeiros 5 horários string: " + horariosStr.stream().limit(5).collect(Collectors.toList()));
                 
                 model.addAttribute("usuario", usuario);
                 model.addAttribute("empresa", empresa);

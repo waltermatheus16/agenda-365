@@ -139,16 +139,24 @@
             overflow: hidden;
         }
 
-        .schedule-header {
-            background: #f8f9fa;
-            border-bottom: 1px solid #e5e7eb;
-            padding: 1rem;
+        #schedule-table {
+            margin: 0;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        #schedule-table th,
+        #schedule-table td {
+            border: 1px solid #e5e7eb;
+            padding: 0;
+            vertical-align: top;
         }
 
         .time-column {
             background: #f8f9fa;
             border-right: 2px solid #d1d5db; /* Borda mais forte para separar horários dos agendamentos */
             min-width: 80px;
+            text-align: center;
         }
 
         .time-slot {
@@ -180,21 +188,14 @@
         .professional-column {
             border-right: 1px solid #e5e7eb;
             min-width: 200px;
-        }
-
-        .professional-header {
             background: var(--primary-blue);
             color: white;
-            padding: 1rem;
             text-align: center;
             font-weight: 600;
-            border-bottom: 1px solid #e5e7eb;
         }
 
         .schedule-cell {
             height: var(--cell-height, 60px);
-            border-bottom: 1px solid #e5e7eb; /* Linha horizontal para separar horários */
-            border-right: 1px solid #e5e7eb; /* Linha vertical para separar colunas */
             position: relative;
             background: white;
             overflow: visible; /* Permitir que blocos se estendam além da célula */
@@ -465,34 +466,37 @@
                         </div>
                     </div>
 
-                    <!-- Schedule Grid -->
+                                        <!-- Schedule Grid -->
                     <div class="schedule-container">
+                        
+                        
+                        
+                        <table class="table table-bordered m-0" id="schedule-table">
+                            <thead>
+                                <tr>
+                                    <th class="time-column" style="width: 120px; min-width: 120px;">
+                                        <strong>Horário</strong>
+                                    </th>
+                                    <th class="professional-column" th:each="profissional : ${profissionais}" 
+                                        style="min-width: 200px;">
+                                        <strong th:text="${profissional.nome}">Recurso</strong>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Horários gerados dinamicamente baseados na empresa -->
+                                <tr th:each="hora : ${horariosStr}">
+                                    <td class="time-column">
+                                        <div class="time-slot" th:text="${hora}">08:00</div>
+                                    </td>
+                                    <td class="professional-column schedule-cell" 
+                                        th:each="profissional : ${profissionais}"
+                                        th:attr="data-hora=${hora}, data-profissional=${profissional.id}">
+                                    </td>
+                                </tr>
 
-                        
-                        <div class="schedule-header">
-                            <div class="row">
-                                <div class="col-2">
-                                    <strong>Horário</strong>
-                                </div>
-                                <div class="col" th:each="profissional : ${profissionais}">
-                                    <strong th:text="${profissional.nome}">Recurso</strong>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="schedule-body">
-                            <!-- Horários gerados dinamicamente baseados na empresa -->
-                            <div class="row" th:each="hora : ${horariosStr}">
-                                <div class="col-2 time-column">
-                                    <div class="time-slot" th:text="${hora}">08:00</div>
-                                </div>
-                                <div class="col professional-column" th:each="profissional : ${profissionais}">
-                                    <div class="schedule-cell" 
-                                         th:attr="data-hora=${hora}, data-profissional=${profissional.id}">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -808,19 +812,26 @@
                     
                     // Verificar se os horários mudaram (precisamos regenerar a tabela)
                     // Só regenerar se realmente for necessário e se não estivermos já no processo
-                    if (horarios.length === 0 || (horarios.length > 0 && JSON.stringify(novosHorarios) !== JSON.stringify(horarios))) {
-                        console.log('⚠️ Horários mudaram ou primeira carga, regenerando tabela...');
+                    if (horarios.length === 0 && novosHorarios.length > 0) {
+                        console.log('⚠️ Primeira carga, verificando se precisa regenerar tabela...');
                         console.log('Horários antigos:', horarios);
                         console.log('Novos horários:', novosHorarios);
                         
-                        // Obter profissionais para regenerar a tabela
-                        const profissionaisParaTabela = data.profissionais || 
-                            Object.keys(agendamentosPorProfissional).map(id => ({id: id, nome: `Prof ${id}`}));
-                        
-                        // Só regenerar se tivermos profissionais
-                        if (profissionaisParaTabela && profissionaisParaTabela.length > 0) {
-                            regenerarTabela(novosHorarios, profissionaisParaTabela);
+                        // Verificar se a tabela já tem horários renderizados
+                        const timeSlots = document.querySelectorAll('.time-slot');
+                        if (timeSlots.length === 0) {
+                            console.log('⚠️ Tabela vazia, mas não regenerando para evitar problemas');
+                            // NÃO regenerar a tabela para evitar limpar os horários já renderizados
+                        } else {
+                            console.log('✅ Tabela já tem horários, não regenerando');
                         }
+                    } else if (horarios.length > 0 && JSON.stringify(novosHorarios) !== JSON.stringify(horarios)) {
+                        console.log('⚠️ Horários mudaram significativamente, mas não regenerando para evitar problemas');
+                        console.log('Horários antigos:', horarios);
+                        console.log('Novos horários:', novosHorarios);
+                        // NÃO regenerar a tabela para evitar limpar os horários já renderizados
+                    } else {
+                        console.log('✅ Horários não mudaram, mantendo tabela atual');
                     }
                     
                     horarios = novosHorarios;
@@ -841,15 +852,15 @@
                     });
                     console.log('Total de agendamentos para renderizar:', totalAgendamentos);
                     
-                    // Só limpar se realmente temos novos dados para renderizar
+                    // Só limpar e renderizar se realmente temos agendamentos para renderizar
                     if (totalAgendamentos > 0) {
                         console.log('🔄 Limpando agendamentos antigos...');
                         limparAgendamentos();
                         console.log('🔄 Renderizando novos agendamentos...');
                         renderizarAgendamentos();
                     } else {
-                        console.log('Nenhum agendamento para esta data, limpando tabela...');
-                        limparAgendamentos();
+                        console.log('Nenhum agendamento para esta data, mantendo tabela como está');
+                        // NÃO limpar agendamentos se não há novos dados
                     }
                 })
                 .catch(error => {
@@ -1095,6 +1106,57 @@
             // window.location.reload();
         }
         
+        // Função para verificar se a tabela está correta
+        function verificarTabela() {
+            console.log('=== VERIFICANDO TABELA ===');
+            try {
+                const table = document.getElementById('schedule-table');
+                const tbody = table ? table.querySelector('tbody') : null;
+                const rows = tbody ? tbody.querySelectorAll('tr') : [];
+                const cells = document.querySelectorAll('.schedule-cell');
+                const timeSlots = document.querySelectorAll('.time-slot');
+                
+                console.log('Verificação da tabela:');
+                console.log('- Tabela:', !!table);
+                console.log('- TBody:', !!tbody);
+                console.log('- Linhas:', rows.length);
+                console.log('- Células:', cells.length);
+                console.log('- Slots de tempo:', timeSlots.length);
+                
+                // Verificar se há horários sendo exibidos
+                if (timeSlots.length > 0) {
+                    console.log('Primeiros 5 slots de tempo:');
+                    timeSlots.forEach((slot, index) => {
+                        if (index < 5) {
+                            console.log(`  Slot ${index}: ${slot.textContent}`);
+                        }
+                    });
+                }
+                
+                // Verificar se há dados do servidor
+                console.log('Dados do servidor:');
+                console.log('- Horários (Thymeleaf):', horarios);
+                console.log('- Agendamentos (Thymeleaf):', agendamentosPorProfissional);
+                
+                return {
+                    table: !!table,
+                    tbody: !!tbody,
+                    rows: rows.length,
+                    cells: cells.length,
+                    timeSlots: timeSlots.length
+                };
+            } catch (error) {
+                console.error('Erro ao verificar tabela:', error);
+                return {
+                    table: false,
+                    tbody: false,
+                    rows: 0,
+                    cells: 0,
+                    timeSlots: 0
+                };
+            }
+        }
+        
         // Função para encontrar a célula mais próxima quando não há correspondência exata
         function encontrarCelulaMaisProxima(horaAgendamento, profissionalId) {
             console.log('🔍 Buscando célula mais próxima para:', horaAgendamento, 'profissional:', profissionalId);
@@ -1162,14 +1224,17 @@
                 
                 // Célula de horário
                 const timeCell = document.createElement('td');
-                timeCell.className = 'time-cell';
-                timeCell.textContent = hora;
+                timeCell.className = 'time-column';
+                const timeSlot = document.createElement('div');
+                timeSlot.className = 'time-slot';
+                timeSlot.textContent = hora;
+                timeCell.appendChild(timeSlot);
                 row.appendChild(timeCell);
                 
                 // Células de profissionais
                 profissionais.forEach(prof => {
                     const cell = document.createElement('td');
-                    cell.className = 'schedule-cell';
+                    cell.className = 'professional-column schedule-cell';
                     cell.setAttribute('data-hora', hora);
                     cell.setAttribute('data-profissional', prof.id);
                     row.appendChild(cell);
@@ -1185,13 +1250,19 @@
         function mostrarNotificacaoConfiguracao(config) {
             console.log('🔔 Mostrando notificação de configuração atualizada');
             
+            // Verificar se a tabela já tem dados
+            const timeSlots = document.querySelectorAll('.time-slot');
+            const mensagem = timeSlots.length > 0 ? 
+                'Configuração atualizada! Ajustando visualização...' : 
+                'Configuração atualizada! Recarregando visualização...';
+            
             // Criar notificação visual
             const notificacao = document.createElement('div');
             notificacao.className = 'config-notification';
             notificacao.innerHTML = `
                 <div class="notification-content">
                     <i class="fas fa-cog fa-spin"></i>
-                    <span>Configuração atualizada! Recarregando visualização...</span>
+                    <span>${mensagem}</span>
                 </div>
             `;
             
@@ -1265,6 +1336,12 @@
                 container.appendChild(linha);
             }
         }
+        
+        // Função para recarregar a página
+        function recarregarPagina() {
+            console.log('🔄 Recarregando página...');
+            window.location.reload();
+        }
 
         // Executar quando a página carregar
         document.addEventListener('DOMContentLoaded', function() {
@@ -1278,58 +1355,72 @@
             console.log('Dados do servidor (Thymeleaf):', agendamentosPorProfissional);
             console.log('Horários do servidor (Thymeleaf):', horarios);
             
+            // Verificar se a tabela foi renderizada
+            const verificacaoInicial = verificarTabela();
+            console.log('Verificação inicial da tabela:', verificacaoInicial);
+            
             // Ajustar altura das células baseada no intervalo inicial
-            const intervaloInicial = [[${empresa?.intervaloMinutos ?: 30}]];
+            const intervaloInicial = /*[[${empresa?.intervaloMinutos ?: 30}]]*/ 30;
             console.log('Intervalo inicial da empresa:', intervaloInicial);
             if (intervaloInicial && intervaloInicial > 0) {
                 ajustarAlturaCelulas(intervaloInicial);
             }
             
-            // Se não há dados do servidor, buscar via AJAX
-            if (!agendamentosPorProfissional || Object.keys(agendamentosPorProfissional).length === 0) {
-                console.log('Nenhum dado do servidor, buscando via AJAX...');
-                // Adicionar delay para evitar múltiplas chamadas
-                setTimeout(() => {
-                    buscarAgendamentos();
-                }, 100);
+            // Verificar se já temos dados do servidor e se a tabela está renderizada
+            const timeSlotsExistentes = document.querySelectorAll('.time-slot');
+            console.log('Slots de tempo existentes na página:', timeSlotsExistentes.length);
+            
+            if (timeSlotsExistentes.length === 0) {
+                // Se não há horários renderizados, mostrar mensagem
+                console.log('❌ Nenhum horário renderizado na página');
+                console.log('Verificando se há dados do servidor...');
+                
+                if (horarios && horarios.length > 0) {
+                    console.log('✅ Dados do servidor encontrados, mas tabela não renderizada');
+                    console.log('Horários disponíveis:', horarios.length);
+                } else {
+                    console.log('❌ Nenhum dado do servidor encontrado');
+                }
             } else {
-                console.log('✅ Usando dados do servidor');
+                console.log('✅ Horários já renderizados, usando dados do servidor');
+                console.log('Total de slots de tempo:', timeSlotsExistentes.length);
                 
                 // Aguardar um pouco para o DOM estar completamente pronto
                 setTimeout(function() {
                     console.log('=== TESTANDO CÉLULAS ===');
+                    const verificacao = verificarTabela();
+                    console.log('Verificação das células:', verificacao);
+                    
                     const allCells = document.querySelectorAll('.schedule-cell');
                     console.log('Total de células encontradas:', allCells.length);
-                    allCells.forEach((cell, index) => {
-                        console.log(`Célula ${index}:`, {
-                            hora: cell.getAttribute('data-hora'),
-                            profissional: cell.getAttribute('data-profissional'),
-                            elemento: cell
-                        });
-                    });
                     
-                    console.log('=== RENDERIZANDO AGENDAMENTOS ===');
-                    console.log('Dados para renderização:', agendamentosPorProfissional);
-                    
-                    // Renderizar agendamentos
-                    renderizarAgendamentos();
-                    
-                    // Verificar se os blocos foram criados
-                    setTimeout(() => {
-                        const blocks = document.querySelectorAll('.appointment-block');
-                        console.log('Blocos de agendamento criados:', blocks.length);
-                        blocks.forEach((block, index) => {
-                            console.log(`Bloco ${index}:`, block);
-                        });
-                    }, 100);
+                    // Só renderizar agendamentos se temos dados
+                    if (agendamentosPorProfissional && Object.keys(agendamentosPorProfissional).length > 0) {
+                        console.log('=== RENDERIZANDO AGENDAMENTOS ===');
+                        console.log('Dados para renderização:', agendamentosPorProfissional);
+                        
+                        // Renderizar agendamentos
+                        renderizarAgendamentos();
+                        
+                        // Verificar se os blocos foram criados
+                        setTimeout(() => {
+                            const blocks = document.querySelectorAll('.appointment-block');
+                            console.log('Blocos de agendamento criados:', blocks.length);
+                        }, 100);
+                    } else {
+                        console.log('Nenhum agendamento para renderizar');
+                    }
                     
                 }, 500);
             }
             
             // Adicionar listener para mudança de data no input
-            document.getElementById('dataSelecao').addEventListener('change', function() {
-                alterarData();
-            });
+            const dataSelecao = document.getElementById('dataSelecao');
+            if (dataSelecao) {
+                dataSelecao.addEventListener('change', function() {
+                    alterarData();
+                });
+            }
             
             // Adicionar listener para mudanças de configuração da empresa
             window.addEventListener('storage', function(e) {
@@ -1340,18 +1431,40 @@
                         console.log('Nova configuração:', config);
                         
                         // Verificar se é da mesma empresa
-                        const empresaAtual = '[[${empresa?.id ?: 'unknown'}]]';
+                        const empresaAtual = /*[[${empresa?.id ?: 'unknown'}]]*/ 'unknown';
                         if (config.empresaId === empresaAtual || config.empresaId === 'unknown') {
-                            console.log('✅ Configuração da empresa atual, atualizando visualização...');
+                            console.log('✅ Configuração da empresa atual detectada');
                             
-                            // Mostrar notificação para o usuário
-                            mostrarNotificacaoConfiguracao(config);
-                            
-                            // Atualizar visualização com nova configuração
-                            setTimeout(() => {
-                                console.log('🔄 Recarregando visualização com nova configuração...');
-                                recarregarVisualizacao();
-                            }, 1000);
+                            // Verificar se a tabela já tem dados sendo exibidos
+                            const timeSlots = document.querySelectorAll('.time-slot');
+                            if (timeSlots.length > 0) {
+                                console.log('✅ Tabela já tem dados, apenas ajustando altura das células...');
+                                
+                                // Apenas ajustar a altura das células se o intervalo mudou
+                                if (config.intervaloMinutos) {
+                                    ajustarAlturaCelulas(config.intervaloMinutos);
+                                }
+                                
+                                // Mostrar notificação sutil
+                                mostrarNotificacaoConfiguracao(config);
+                                
+                                // Limpar configuração do localStorage após aplicar
+                                localStorage.removeItem('configuracaoEmpresaAtualizada');
+                            } else {
+                                console.log('⚠️ Tabela vazia, recarregando visualização...');
+                                
+                                // Mostrar notificação para o usuário
+                                mostrarNotificacaoConfiguracao(config);
+                                
+                                // Atualizar visualização com nova configuração
+                                setTimeout(() => {
+                                    console.log('🔄 Recarregando visualização com nova configuração...');
+                                    recarregarVisualizacao();
+                                    
+                                    // Limpar configuração do localStorage após aplicar
+                                    localStorage.removeItem('configuracaoEmpresaAtualizada');
+                                }, 1000);
+                            }
                         }
                     } catch (error) {
                         console.error('Erro ao processar configuração:', error);
@@ -1369,15 +1482,43 @@
                     
                     // Se a configuração foi feita nos últimos 30 segundos, aplicar
                     if (tempoDecorrido < 30000) {
-                        console.log('🔄 Configuração recente encontrada, aplicando...');
-                        setTimeout(() => {
-                            recarregarVisualizacao();
-                        }, 1000);
+                        console.log('🔄 Configuração recente encontrada, verificando se precisa aplicar...');
+                        
+                        // Verificar se a tabela já tem dados sendo exibidos
+                        const timeSlots = document.querySelectorAll('.time-slot');
+                        if (timeSlots.length > 0) {
+                            console.log('✅ Tabela já tem dados, apenas ajustando altura das células...');
+                            
+                            // Apenas ajustar a altura das células se o intervalo mudou
+                            if (config.intervaloMinutos) {
+                                ajustarAlturaCelulas(config.intervaloMinutos);
+                            }
+                            
+                            // Limpar configuração do localStorage após aplicar
+                            localStorage.removeItem('configuracaoEmpresaAtualizada');
+                        } else {
+                            console.log('⚠️ Tabela vazia, aplicando configuração...');
+                            setTimeout(() => {
+                                recarregarVisualizacao();
+                                
+                                // Limpar configuração do localStorage após aplicar
+                                localStorage.removeItem('configuracaoEmpresaAtualizada');
+                            }, 1000);
+                        }
                     }
                 } catch (error) {
                     console.error('Erro ao processar configuração pendente:', error);
                 }
             }
+            
+            // Verificação final opcional (comentada para evitar interferência)
+            /*
+            setTimeout(() => {
+                console.log('=== VERIFICAÇÃO FINAL ===');
+                const verificacao = verificarTabela();
+                console.log('Verificação final:', verificacao);
+            }, 2000);
+            */
         });
     </script>
 </body>
