@@ -87,6 +87,19 @@ public class VisualizacaoController {
         map.put("servico", agend.getServico() != null ? agend.getServico().getNome() : "Serviço não informado");
         map.put("status", agend.getStatus().toString());
         map.put("duracao", agend.getServico() != null ? agend.getServico().getDuracaoEmMinutos() : 30);
+        
+        // Adicionar informação do profissional
+        if (agend.getProfissional() != null) {
+            map.put("profissional", agend.getProfissional().getNome());
+            map.put("profissionalId", agend.getProfissional().getId());
+        } else if (agend.getRecurso() != null) {
+            map.put("profissional", agend.getRecurso().getNome());
+            map.put("profissionalId", agend.getRecurso().getId());
+        } else {
+            map.put("profissional", "Não atribuído");
+            map.put("profissionalId", null);
+        }
+        
         return map;
     }
     

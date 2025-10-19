@@ -188,10 +188,22 @@
         .professional-column {
             border-right: 1px solid #e5e7eb;
             min-width: 200px;
-            background: var(--primary-blue);
-            color: white;
+            background: #f8f9fa;
+            color: #000000;
             text-align: center;
             font-weight: 600;
+        }
+
+        .professional-header {
+            text-align: center;
+            padding: 8px 4px;
+        }
+
+        .professional-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #000000;
+            line-height: 1.2;
         }
 
         .schedule-cell {
@@ -301,11 +313,13 @@
             background: #28a745;
         }
 
+
+
         .appointment-client {
             font-weight: 600;
-            margin-bottom: 2px;
             font-size: 13px;
             line-height: 1.2;
+            margin-bottom: 2px;
         }
 
         .appointment-service {
@@ -471,6 +485,8 @@
                         
                         
                         
+
+                        
                         <table class="table table-bordered m-0" id="schedule-table">
                             <thead>
                                 <tr>
@@ -479,7 +495,9 @@
                                     </th>
                                     <th class="professional-column" th:each="profissional : ${profissionais}" 
                                         style="min-width: 200px;">
-                                        <strong th:text="${profissional.nome}">Recurso</strong>
+                                        <div class="professional-header">
+                                            <div class="professional-name" th:text="${profissional.nome}">Recurso</div>
+                                        </div>
                                     </th>
                                 </tr>
                             </thead>
@@ -525,6 +543,10 @@
             dataAtual.setDate(dataAtual.getDate() + direcao);
             console.log('Data depois:', dataAtual);
             
+            // Limpar dados antigos antes de buscar novos
+            console.log('🔄 Limpando dados antigos...');
+            agendamentosPorProfissional = {};
+            
             atualizarDisplayData();
             
             // Buscar agendamentos da nova data (a limpeza será feita dentro da função)
@@ -553,6 +575,11 @@
                 if (!isNaN(novaData.getTime())) {
                     dataAtual = novaData;
                     console.log('Data atualizada para:', dataAtual);
+                    
+                    // Limpar dados antigos antes de buscar novos
+                    console.log('🔄 Limpando dados antigos...');
+                    agendamentosPorProfissional = {};
+                    
                     atualizarDisplayData();
                     
                     // Buscar novos agendamentos (a limpeza será feita dentro da função)
@@ -587,6 +614,10 @@
                 dataAtual = novaData;
                 console.log('Data sincronizada:', dataAtual);
             }
+            
+            // Limpar dados antigos antes de buscar novos
+            console.log('🔄 Limpando dados antigos...');
+            agendamentosPorProfissional = {};
             
             // Buscar agendamentos da data atual
             console.log('Chamando buscarAgendamentos...');
@@ -775,6 +806,10 @@
                 return;
             }
             
+            // Sempre limpar agendamentos visuais antigos antes de buscar novos
+            console.log('🔄 Limpeza preventiva de agendamentos antigos...');
+            limparAgendamentos();
+            
             buscandoAgendamentos = true;
             
             const dataFormatada = dataAtual.toISOString().split('T')[0];
@@ -852,15 +887,14 @@
                     });
                     console.log('Total de agendamentos para renderizar:', totalAgendamentos);
                     
-                    // Só limpar e renderizar se realmente temos agendamentos para renderizar
+                    // Renderizar novos agendamentos se houver
                     if (totalAgendamentos > 0) {
-                        console.log('🔄 Limpando agendamentos antigos...');
-                        limparAgendamentos();
                         console.log('🔄 Renderizando novos agendamentos...');
-                        renderizarAgendamentos();
+                        // Passar o tipo de empresa para a função de renderização
+                        const tipoEmpresa = data.tipoNegocio || 'QUADRA';
+                        renderizarAgendamentos(tipoEmpresa);
                     } else {
-                        console.log('Nenhum agendamento para esta data, mantendo tabela como está');
-                        // NÃO limpar agendamentos se não há novos dados
+                        console.log('Nenhum agendamento para esta data - tabela limpa');
                     }
                 })
                 .catch(error => {
@@ -873,9 +907,10 @@
         }
         
         // Função para renderizar agendamentos
-        function renderizarAgendamentos() {
+        function renderizarAgendamentos(tipoEmpresa = 'QUADRA') {
             console.log('=== RENDERIZANDO AGENDAMENTOS ===');
             console.log('Dados recebidos:', agendamentosPorProfissional);
+            console.log('Tipo empresa:', tipoEmpresa);
             
             // Verificar se há dados para renderizar
             if (!agendamentosPorProfissional || Object.keys(agendamentosPorProfissional).length === 0) {
@@ -992,7 +1027,12 @@
                             const horaInicioFormatada = typeof horaInicio === 'string' ? 
                                 horaInicio.substring(0, 5) : '--:--';
                             
-                            block.innerHTML = `
+
+                            
+
+                            
+                            // Criar conteúdo do bloco
+                            let conteudoBloco = `
                                 <div class="appointment-content">
                                     <div class="appointment-info">
                                         <div class="appointment-client">${agendamento.cliente}</div>
@@ -1005,6 +1045,10 @@
                                     </div>
                                 </div>
                             `;
+                            
+
+                            
+                            block.innerHTML = conteudoBloco;
                             
                             // Adicionar à célula
                             cell.appendChild(block);
@@ -1026,15 +1070,46 @@
         // Função para limpar agendamentos existentes
         function limparAgendamentos() {
             console.log('=== LIMPANDO AGENDAMENTOS ===');
-            const blocks = document.querySelectorAll('.appointment-block');
-            console.log('Blocos encontrados para remover:', blocks.length);
             
-            blocks.forEach((block, index) => {
-                console.log(`Removendo bloco ${index}:`, block);
+            // Limpar todos os tipos de blocos de agendamento
+            const appointmentBlocks = document.querySelectorAll('.appointment-block');
+            const appointmentDivs = document.querySelectorAll('.appointment');
+            const customBlocks = document.querySelectorAll('[data-agendamento-id]');
+            
+            console.log('Blocos encontrados para remover:');
+            console.log('- .appointment-block:', appointmentBlocks.length);
+            console.log('- .appointment:', appointmentDivs.length);
+            console.log('- [data-agendamento-id]:', customBlocks.length);
+            
+            // Remover todos os tipos de blocos
+            appointmentBlocks.forEach((block, index) => {
+                console.log(`Removendo appointment-block ${index}:`, block);
                 block.remove();
             });
             
-            console.log('✅ Limpeza concluída');
+            appointmentDivs.forEach((div, index) => {
+                console.log(`Removendo appointment div ${index}:`, div);
+                div.remove();
+            });
+            
+            customBlocks.forEach((block, index) => {
+                console.log(`Removendo custom block ${index}:`, block);
+                block.remove();
+            });
+            
+            // Também limpar qualquer conteúdo dentro das células da tabela que não seja o horário
+            const cells = document.querySelectorAll('.schedule-cell');
+            cells.forEach(cell => {
+                // Manter apenas o horário, remover todo o resto
+                const timeSlot = cell.querySelector('.time-slot');
+                if (timeSlot) {
+                    // Limpar a célula mas manter o horário
+                    cell.innerHTML = '';
+                    cell.appendChild(timeSlot);
+                }
+            });
+            
+            console.log('✅ Limpeza completa concluída');
         }
         
         // Função para ajustar altura das células baseada no intervalo
@@ -1311,7 +1386,8 @@
                 buscarAgendamentos();
             } else {
                 console.log('Renderizando com dados existentes...');
-                renderizarAgendamentos();
+                const tipoEmpresaForcar = /*[[${empresa?.tipoNegocio}]]*/ 'QUADRA';
+                renderizarAgendamentos(tipoEmpresaForcar);
             }
         }
         
@@ -1400,7 +1476,8 @@
                         console.log('Dados para renderização:', agendamentosPorProfissional);
                         
                         // Renderizar agendamentos
-                        renderizarAgendamentos();
+                        const tipoEmpresaInicial = /*[[${empresa?.tipoNegocio}]]*/ 'QUADRA';
+                        renderizarAgendamentos(tipoEmpresaInicial);
                         
                         // Verificar se os blocos foram criados
                         setTimeout(() => {

@@ -10,11 +10,11 @@ public class AgendamentoDTO {
     
     private Long id;
     
-    @NotNull(message = "Cliente é obrigatório")
     private Long clienteId;
     
-    @NotNull(message = "Profissional é obrigatório")
     private Long profissionalId;
+    
+    private Long recursoId;
     
     @NotNull(message = "Serviço é obrigatório")
     private Long servicoId;
@@ -33,6 +33,12 @@ public class AgendamentoDTO {
     private String profissionalNome;
     private String servicoNome;
     private String servicoPreco;
+    
+    private Long empresaId;
+    
+    private String nomeCliente;
+    
+    private String tipoCliente;
     
     // Construtores
     public AgendamentoDTO() {}
@@ -81,6 +87,14 @@ public class AgendamentoDTO {
     
     public void setProfissionalId(Long profissionalId) {
         this.profissionalId = profissionalId;
+    }
+    
+    public Long getRecursoId() {
+        return recursoId;
+    }
+    
+    public void setRecursoId(Long recursoId) {
+        this.recursoId = recursoId;
     }
     
     public Long getServicoId() {
@@ -153,5 +167,46 @@ public class AgendamentoDTO {
     
     public void setServicoPreco(String servicoPreco) {
         this.servicoPreco = servicoPreco;
+    }
+    
+    public Long getEmpresaId() {
+        return empresaId;
+    }
+    
+    public void setEmpresaId(Long empresaId) {
+        this.empresaId = empresaId;
+    }
+    
+    public String getNomeCliente() {
+        return nomeCliente;
+    }
+    
+    public void setNomeCliente(String nomeCliente) {
+        this.nomeCliente = nomeCliente;
+    }
+    
+    public String getTipoCliente() {
+        return tipoCliente;
+    }
+    
+    public void setTipoCliente(String tipoCliente) {
+        this.tipoCliente = tipoCliente;
+    }
+    
+    @Override
+    public String toString() {
+        return "AgendamentoDTO{" +
+                "id=" + id +
+                ", clienteId=" + clienteId +
+                ", profissionalId=" + profissionalId +
+                ", recursoId=" + recursoId +
+                ", servicoId=" + servicoId +
+                ", data=" + data +
+                ", hora=" + hora +
+                ", status='" + status + '\'' +
+                ", tipoCliente='" + tipoCliente + '\'' +
+                ", nomeCliente='" + nomeCliente + '\'' +
+                ", empresaId=" + empresaId +
+                '}';
     }
 }

@@ -30,6 +30,10 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     List<Agendamento> findAgendadosByProfissionalIdAndData(@Param("profissionalId") Long profissionalId, 
                                                           @Param("data") LocalDate data);
     
+    @Query("SELECT a FROM Agendamento a WHERE a.recurso.id = :recursoId AND a.data = :data AND a.status = 'AGENDADO'")
+    List<Agendamento> findAgendadosByRecursoIdAndData(@Param("recursoId") Long recursoId, 
+                                                     @Param("data") LocalDate data);
+    
     @Query("SELECT a FROM Agendamento a WHERE a.cliente.telefone = :telefone")
     List<Agendamento> findByClienteTelefone(@Param("telefone") String telefone);
     

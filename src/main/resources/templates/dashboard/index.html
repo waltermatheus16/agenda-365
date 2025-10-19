@@ -215,6 +215,7 @@
         .action-icon.blue { background: var(--primary-blue); }
         .action-icon.green { background: var(--primary-green); }
         .action-icon.orange { background: var(--primary-orange); }
+        .action-icon.red { background: #ef4444; }
         
         .action-content h5 {
             font-size: 0.9rem;
@@ -308,44 +309,81 @@
             background: white;
             border-radius: 1rem;
             padding: 1.5rem;
-            max-width: 500px;
+            max-width: 600px;
             width: 90%;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
             border: 1px solid #e5e7eb;
             animation: modalFadeIn 0.3s ease-out;
+            position: relative;
         }
         
         @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.9) translateY(-20px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
+            from { 
+                opacity: 0; 
+                transform: scale(0.95) translateY(-30px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1) translateY(0); 
+            }
+        }
+        
+        /* Responsividade para telas menores */
+        @media (max-width: 768px) {
+            .modal-content {
+                max-width: 95%;
+                max-height: 90vh;
+                margin: 1rem;
+            }
+            
+            .form-radio-group {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
         }
         
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 1.5rem;
         }
         
         .modal-title {
             margin: 0;
             color: var(--text-dark);
-            font-size: 1.5rem;
-            font-weight: 600;
+            font-size: 1.75rem;
+            font-weight: 700;
             display: flex;
             align-items: center;
+            letter-spacing: -0.025em;
         }
         
         .modal-title i {
-            margin-right: 0.75rem;
+            margin-right: 1rem;
             color: var(--primary-green);
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 50%;
+            padding: 0.5rem;
         }
         
         .modal-close {
@@ -354,14 +392,20 @@
             font-size: 1.5rem;
             color: var(--text-gray);
             cursor: pointer;
-            padding: 0.25rem;
-            border-radius: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 50%;
             transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         
         .modal-close:hover {
-            background: #f3f4f6;
+            background: #f1f5f9;
             color: var(--text-dark);
+            transform: rotate(90deg);
         }
         
         .modal-form {
@@ -379,12 +423,14 @@
             color: var(--text-dark);
             display: flex;
             align-items: center;
+            font-size: 0.95rem;
         }
         
         .form-label i {
             margin-right: 0.75rem;
             width: 20px;
             text-align: center;
+            color: var(--primary-green);
         }
         
         .form-label i.fa-sun {
@@ -399,6 +445,44 @@
             background-clip: text;
         }
         
+        /* Estilos para radio buttons */
+        .form-radio-group {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .form-radio {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background: #f8fafc;
+        }
+        
+        .form-radio:hover {
+            background: #f1f5f9;
+            border-color: var(--primary-green);
+            transform: translateY(-1px);
+        }
+        
+        .form-radio input[type="radio"] {
+            margin-right: 0.75rem;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-green);
+        }
+        
+        .form-radio span {
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        
         .form-label i.fa-stopwatch {
             color: #8b5cf6;
         }
@@ -406,101 +490,116 @@
         .form-input,
         .form-select {
             width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #e5e7eb;
-            border-radius: 0.5rem;
-            font-size: 1rem;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
             transition: all 0.3s ease;
             background: white;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
         }
         
         .form-input:focus,
         .form-select:focus {
             outline: none;
             border-color: var(--primary-green);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+            transform: translateY(-1px);
         }
         
         .form-input:hover,
         .form-select:hover {
             border-color: #d1d5db;
+            transform: translateY(-1px);
         }
         
         .modal-actions {
             display: flex;
-            gap: 1rem;
+            gap: 1.25rem;
             justify-content: flex-end;
-            margin-top: 2rem;
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f1f5f9;
         }
         
         .btn {
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
+            padding: 0.875rem 1.75rem;
+            border-radius: 0.75rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            border: 1px solid #e5e7eb;
-            font-size: 0.9rem;
+            border: 2px solid transparent;
+            font-size: 0.95rem;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-width: 120px;
+            justify-content: center;
         }
         
         .btn-secondary {
-            background: #f8f9fa;
+            background: #f8fafc;
             color: var(--text-dark);
-            border: 1px solid #dee2e6;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
         }
         
         .btn-secondary:hover {
-            background: #e9ecef;
-            border-color: #d1d5db;
-            transform: translateY(-1px);
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
         
         .btn-primary {
-            background: var(--primary-blue);
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #1d4ed8 100%);
             color: white;
-            border: 1px solid var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
         }
         
         .btn-primary:hover {
-            background: #1d4ed8;
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
             border-color: #1d4ed8;
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px -3px rgba(59, 130, 246, 0.4);
         }
         
         .modal-info {
-            margin-top: 1.5rem;
-            padding: 1rem;
-            background: #f0f9ff;
-            border-radius: 0.5rem;
-            border: 1px solid #e0f2fe;
-            border-left: 4px solid #0ea5e9;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 1rem;
+            border: 2px solid #e0f2fe;
+            border-left: 5px solid #0ea5e9;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
         
         .info-header {
             display: flex;
             align-items: center;
-            margin-bottom: 0.5rem;
-            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            gap: 0.75rem;
         }
         
         .info-header i {
             color: #0ea5e9;
+            font-size: 1.1rem;
         }
         
         .info-header strong {
             color: #0c4a6e;
+            font-size: 1rem;
+            font-weight: 600;
         }
         
         .modal-info p {
             margin: 0;
             color: #075985;
-            font-size: 0.9rem;
-            line-height: 1.5;
+            font-size: 0.95rem;
+            line-height: 1.6;
         }
     </style>
 </head>
@@ -664,7 +763,7 @@
                                 </h3>
                                 
                                 <div class="quick-actions-grid">
-                                    <div class="quick-action-card">
+                                    <div class="quick-action-card" id="btn-novo-agendamento" style="cursor: pointer;">
                                         <div class="action-icon blue">
                                             <i class="fas fa-plus"></i>
                                         </div>
@@ -674,6 +773,7 @@
                                         </div>
                                     </div>
                                     
+                                   
                                     <div class="quick-action-card">
                                         <div class="action-icon green">
                                             <i class="fab fa-whatsapp"></i>
@@ -716,6 +816,377 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
+        // Event listener para o botão de novo agendamento
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM carregado, procurando botão...');
+            const btnNovoAgendamento = document.getElementById('btn-novo-agendamento');
+            console.log('Botão encontrado:', btnNovoAgendamento);
+            if (btnNovoAgendamento) {
+                btnNovoAgendamento.addEventListener('click', function(e) {
+                    console.log('Botão clicado!');
+                    e.preventDefault();
+                    abrirModalNovoAgendamento();
+                });
+                console.log('Event listener adicionado ao botão');
+            }
+            
+            // Definir data mínima como hoje
+            const dataInput = document.getElementById('dataAgendamento');
+            if (dataInput) {
+                const hoje = new Date().toISOString().split('T')[0];
+                dataInput.min = hoje;
+                dataInput.value = hoje;
+            }
+        });
+
+        // Função para abrir modal de novo agendamento
+        function abrirModalNovoAgendamento() {
+            console.log('Tentando abrir modal...');
+            const modal = document.getElementById('modalNovoAgendamento');
+            console.log('Modal encontrado:', modal);
+            if (modal) {
+                console.log('Exibindo modal...');
+                modal.style.display = 'flex';
+                carregarDadosModal();
+                // Garantir que o estado inicial dos campos de cliente esteja correto
+                toggleTipoCliente();
+            } else {
+                console.error('Modal não encontrado!');
+            }
+        }
+        
+        // Função de teste para o modal
+        function testarModal() {
+            console.log('=== TESTE DO MODAL ===');
+            console.log('1. Verificando se o botão existe...');
+            const btn = document.getElementById('btn-novo-agendamento');
+            console.log('Botão:', btn);
+            
+            console.log('2. Verificando se o modal existe...');
+            const modal = document.getElementById('modalNovoAgendamento');
+            console.log('Modal:', modal);
+            
+            console.log('3. Verificando se as funções existem...');
+            console.log('abrirModalNovoAgendamento:', typeof abrirModalNovoAgendamento);
+            console.log('fecharModalNovoAgendamento:', typeof fecharModalNovoAgendamento);
+            
+            console.log('4. Tentando abrir modal diretamente...');
+            if (modal) {
+                modal.style.display = 'flex';
+                console.log('Modal exibido com display: flex');
+            }
+        }
+
+        // Função para fechar modal de novo agendamento
+        function fecharModalNovoAgendamento() {
+            const modal = document.getElementById('modalNovoAgendamento');
+            if (modal) {
+                modal.style.display = 'none';
+                limparFormularioModal();
+            }
+        }
+
+        // Função para carregar dados no modal
+        function carregarDadosModal() {
+            // Primeiro, buscar informações da empresa para determinar o tipo
+            fetch('/dashboard/empresa/config')
+                .then(response => response.json())
+                .then(config => {
+                    console.log('Configuração da empresa:', config);
+                    
+                    // Determinar se deve mostrar profissionais ou recursos
+                    const tipoNegocio = config.tipoNegocio;
+                    const mostrarProfissionais = ['BARBEARIA', 'SALAO', 'CLINICA', 'SPA'].includes(tipoNegocio);
+                    const mostrarRecursos = ['QUADRA', 'ACADEMIA'].includes(tipoNegocio);
+                    
+                    console.log('Tipo de negócio:', tipoNegocio);
+                    console.log('Mostrar profissionais:', mostrarProfissionais);
+                    console.log('Mostrar recursos:', mostrarRecursos);
+                    
+                    // Configurar campos baseado no tipo de empresa
+                    configurarCamposEmpresa(mostrarProfissionais, mostrarRecursos);
+                    
+                    // Carregar dados apropriados
+                    if (mostrarProfissionais) {
+                        carregarProfissionais();
+                    }
+                    if (mostrarRecursos) {
+                        carregarRecursos();
+                    }
+                    
+                    // Carregar outros dados
+                    carregarClientes();
+                    carregarServicos();
+                })
+                .catch(error => {
+                    console.error('Erro ao carregar configuração da empresa:', error);
+                    // Fallback: mostrar profissionais por padrão
+                    configurarCamposEmpresa(true, false);
+                    carregarProfissionais();
+                    carregarClientes();
+                    carregarServicos();
+                });
+        }
+        
+        // Função para configurar campos baseado no tipo de empresa
+        function configurarCamposEmpresa(mostrarProfissionais, mostrarRecursos) {
+            const profissionalGroup = document.getElementById('profissionalGroup');
+            const recursoGroup = document.getElementById('recursoGroup');
+            const profissionalId = document.getElementById('profissionalId');
+            const recursoId = document.getElementById('recursoId');
+            
+            if (mostrarProfissionais) {
+                profissionalGroup.style.display = 'block';
+                profissionalId.required = true;
+            } else {
+                profissionalGroup.style.display = 'none';
+                profissionalId.required = false;
+            }
+            
+            if (mostrarRecursos) {
+                recursoGroup.style.display = 'block';
+                recursoId.required = true;
+            } else {
+                recursoGroup.style.display = 'none';
+                recursoId.required = false;
+            }
+        }
+        
+        // Função para carregar clientes
+        function carregarClientes() {
+            fetch('/dashboard/clientes')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const clientes = doc.querySelectorAll('[data-cliente-id]');
+                    
+                    const selectCliente = document.getElementById('clienteId');
+                    selectCliente.innerHTML = '<option value="">Selecione o cliente</option>';
+                    
+                    clientes.forEach(cliente => {
+                        const id = cliente.getAttribute('data-cliente-id');
+                        const nome = cliente.getAttribute('data-cliente-nome');
+                        const option = document.createElement('option');
+                        option.value = id;
+                        option.textContent = nome;
+                        selectCliente.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Erro ao carregar clientes:', error));
+        }
+        
+        // Função para carregar profissionais
+        function carregarProfissionais() {
+            fetch('/dashboard/profissionais')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const profissionais = doc.querySelectorAll('[data-profissional-id]');
+                    
+                    const selectProfissional = document.getElementById('profissionalId');
+                    selectProfissional.innerHTML = '<option value="">Selecione o profissional</option>';
+                    
+                    profissionais.forEach(profissional => {
+                        const id = profissional.getAttribute('data-profissional-id');
+                        const nome = profissional.getAttribute('data-profissional-nome');
+                        const option = document.createElement('option');
+                        option.value = id;
+                        option.textContent = nome;
+                        selectProfissional.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Erro ao carregar profissionais:', error));
+        }
+        
+        // Função para carregar recursos
+        function carregarRecursos() {
+            fetch('/dashboard/recursos-lista')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const recursos = doc.querySelectorAll('[data-recurso-id]');
+                    
+                    const selectRecurso = document.getElementById('recursoId');
+                    selectRecurso.innerHTML = '<option value="">Selecione o recurso</option>';
+                    
+                    recursos.forEach(recurso => {
+                        const id = recurso.getAttribute('data-recurso-id');
+                        const nome = recurso.getAttribute('data-recurso-nome');
+                        const option = document.createElement('option');
+                        option.value = id;
+                        option.textContent = nome;
+                        selectRecurso.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Erro ao carregar recursos:', error));
+        }
+        
+        // Função para carregar serviços
+        function carregarServicos() {
+            fetch('/dashboard/servicos-lista')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const servicos = doc.querySelectorAll('[data-servico-id]');
+                    
+                    const selectServico = document.getElementById('servicoId');
+                    selectServico.innerHTML = '<option value="">Selecione o serviço</option>';
+                    
+                    servicos.forEach(servico => {
+                        const id = servico.getAttribute('data-servico-id');
+                        const nome = servico.getAttribute('data-servico-nome');
+                        const option = document.createElement('option');
+                        option.value = id;
+                        option.textContent = nome;
+                        selectServico.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Erro ao carregar serviços:', error));
+        }
+
+        // Função para alternar entre cliente existente e novo
+        function toggleTipoCliente() {
+            const tipoCliente = document.querySelector('input[name="tipoCliente"]:checked').value;
+            const clienteExistenteGroup = document.getElementById('clienteExistenteGroup');
+            const clienteNovoGroup = document.getElementById('clienteNovoGroup');
+            const clienteId = document.getElementById('clienteId');
+            const nomeCliente = document.getElementById('nomeCliente');
+            
+            if (tipoCliente === 'existente') {
+                clienteExistenteGroup.style.display = 'block';
+                clienteNovoGroup.style.display = 'none';
+                clienteId.required = true;
+                nomeCliente.required = false;
+                nomeCliente.value = '';
+            } else {
+                clienteExistenteGroup.style.display = 'none';
+                clienteNovoGroup.style.display = 'block';
+                clienteId.required = false;
+                nomeCliente.required = true;
+                clienteId.value = '';
+            }
+        }
+        
+        // Função para limpar formulário do modal
+        function limparFormularioModal() {
+            // Resetar radio buttons
+            document.querySelector('input[name="tipoCliente"][value="existente"]').checked = true;
+            toggleTipoCliente();
+            
+            document.getElementById('clienteId').value = '';
+            document.getElementById('nomeCliente').value = '';
+            document.getElementById('profissionalId').value = '';
+            document.getElementById('recursoId').value = '';
+            document.getElementById('servicoId').value = '';
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('dataAgendamento').value = hoje;
+            document.getElementById('horaAgendamento').value = '';
+        }
+
+        // Função para salvar novo agendamento
+        function salvarNovoAgendamento() {
+            console.log('=== SALVANDO NOVO AGENDAMENTO ===');
+            
+            const tipoCliente = document.querySelector('input[name="tipoCliente"]:checked').value;
+            const clienteId = document.getElementById('clienteId').value;
+            const nomeCliente = document.getElementById('nomeCliente').value;
+            const profissionalId = document.getElementById('profissionalId').value;
+            const recursoId = document.getElementById('recursoId').value;
+            const servicoId = document.getElementById('servicoId').value;
+            const data = document.getElementById('dataAgendamento').value;
+            const hora = document.getElementById('horaAgendamento').value;
+
+            console.log('Dados coletados:', {
+                tipoCliente,
+                clienteId,
+                nomeCliente,
+                profissionalId,
+                recursoId,
+                servicoId,
+                data,
+                hora
+            });
+
+            // Validação específica para cada tipo de cliente
+            if (tipoCliente === 'existente' && !clienteId) {
+                console.log('Erro: Cliente não selecionado');
+                mostrarNotificacaoErro('Por favor, selecione um cliente.');
+                return;
+            }
+            
+            if (tipoCliente === 'novo' && !nomeCliente.trim()) {
+                console.log('Erro: Nome do cliente não informado');
+                mostrarNotificacaoErro('Por favor, digite o nome do cliente.');
+                return;
+            }
+
+            // Verificar se tem profissional ou recurso selecionado
+            const temProfissional = profissionalId && profissionalId !== '';
+            const temRecurso = recursoId && recursoId !== '';
+            
+            console.log('Verificação profissional/recurso:', { temProfissional, temRecurso });
+            
+            if (!temProfissional && !temRecurso) {
+                console.log('Erro: Nenhum profissional ou recurso selecionado');
+                mostrarNotificacaoErro('Por favor, selecione um profissional ou recurso.');
+                return;
+            }
+
+            if (!servicoId || !data || !hora) {
+                console.log('Erro: Campos obrigatórios não preenchidos');
+                mostrarNotificacaoErro('Por favor, preencha todos os campos obrigatórios.');
+                return;
+            }
+
+            const agendamento = {
+                tipoCliente: tipoCliente,
+                clienteId: tipoCliente === 'existente' ? clienteId : null,
+                nomeCliente: tipoCliente === 'novo' ? nomeCliente.trim() : null,
+                profissionalId: temProfissional ? profissionalId : null,
+                recursoId: temRecurso ? recursoId : null,
+                servicoId: servicoId,
+                data: data,
+                hora: hora
+            };
+
+            console.log('Objeto agendamento criado:', agendamento);
+            console.log('Enviando requisição para /dashboard/agendamentos/novo...');
+
+            fetch('/dashboard/agendamentos/novo', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(agendamento)
+            })
+            .then(response => {
+                console.log('Resposta recebida:', response);
+                console.log('Status:', response.status);
+                console.log('OK:', response.ok);
+                
+                if (response.ok) {
+                    console.log('Agendamento criado com sucesso!');
+                    mostrarNotificacaoSucesso('Agendamento criado com sucesso!');
+                    fecharModalNovoAgendamento();
+                    // Recarregar a página para mostrar o novo agendamento
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    console.log('Erro na resposta:', response.status);
+                    throw new Error('Erro ao criar agendamento');
+                }
+            })
+            .catch(error => {
+                console.error('Erro capturado:', error);
+                mostrarNotificacaoErro('Erro ao criar agendamento. Tente novamente.');
+            });
+        }
+
         // Função para formatar horário
         function formatarHorario(hora) {
             console.log('Formatando horário:', hora, 'Tipo:', typeof hora);
@@ -1213,6 +1684,128 @@
             }
         }
     </script>
+
+    <!-- Modal de Novo Agendamento -->
+    <div id="modalNovoAgendamento" onclick="event.target === this && fecharModalNovoAgendamento()" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(4px); padding: 2rem;">
+        <div onclick="event.stopPropagation()" class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-calendar-plus"></i>
+                    Novo Agendamento
+                </h3>
+                <button onclick="fecharModalNovoAgendamento()" class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="event.preventDefault(); salvarNovoAgendamento();" class="modal-form">
+                <div class="form-group">
+                    <label for="tipoCliente" class="form-label">
+                        <i class="fas fa-user"></i>
+                        Tipo de Cliente
+                    </label>
+                    <div class="form-radio-group">
+                        <label class="form-radio">
+                            <input type="radio" name="tipoCliente" value="existente" checked onchange="toggleTipoCliente()">
+                            <span>Cliente Cadastrado</span>
+                        </label>
+                        <label class="form-radio">
+                            <input type="radio" name="tipoCliente" value="novo" onchange="toggleTipoCliente()">
+                            <span>Novo Cliente</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="clienteExistenteGroup">
+                    <label for="clienteId" class="form-label">
+                        <i class="fas fa-user"></i>
+                        Selecionar Cliente
+                    </label>
+                    <select id="clienteId" class="form-select">
+                        <option value="">Selecione o cliente</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="clienteNovoGroup" style="display: none;">
+                    <label for="nomeCliente" class="form-label">
+                        <i class="fas fa-user-plus"></i>
+                        Nome do Cliente
+                    </label>
+                    <input type="text" id="nomeCliente" class="form-input" placeholder="Digite o nome do cliente">
+                </div>
+                
+                <div class="form-group" id="profissionalGroup">
+                    <label for="profissionalId" class="form-label">
+                        <i class="fas fa-user-tie"></i>
+                        Profissional
+                    </label>
+                    <select id="profissionalId" class="form-select">
+                        <option value="">Selecione o profissional</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="recursoGroup" style="display: none;">
+                    <label for="recursoId" class="form-label">
+                        <i class="fas fa-cube"></i>
+                        Recurso
+                    </label>
+                    <select id="recursoId" class="form-select">
+                        <option value="">Selecione o recurso</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="servicoId" class="form-label">
+                        <i class="fas fa-concierge-bell"></i>
+                        Serviço
+                    </label>
+                    <select id="servicoId" required class="form-select">
+                        <option value="">Selecione o serviço</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dataAgendamento" class="form-label">
+                        <i class="fas fa-calendar"></i>
+                        Data
+                    </label>
+                    <input type="date" id="dataAgendamento" required class="form-input" min="">
+                </div>
+                
+                <div class="form-group">
+                    <label for="horaAgendamento" class="form-label">
+                        <i class="fas fa-clock"></i>
+                        Hora
+                    </label>
+                    <input type="time" id="horaAgendamento" required class="form-input">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" onclick="fecharModalNovoAgendamento()" class="btn btn-secondary">
+                        <i class="fas fa-times"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Criar Agendamento
+                    </button>
+                </div>
+            </form>
+            
+            <div class="modal-info">
+                <div class="info-header">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Dica</strong>
+                </div>
+                <p>
+                    <strong>Cliente:</strong> Selecione um cliente cadastrado ou digite o nome de um novo cliente. 
+                    <strong>Profissional/Recurso:</strong> O sistema detecta automaticamente se sua empresa usa profissionais (barbearia, salão) ou recursos (quadra, academia). 
+                    <strong>Serviço:</strong> Selecione o tipo de serviço. 
+                    <strong>Data e Hora:</strong> Escolha quando o agendamento acontecerá.
+                </p>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal de Horários de Funcionamento -->
     <div id="modalHorarios" onclick="event.target === this && fecharModalHorarios()" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
